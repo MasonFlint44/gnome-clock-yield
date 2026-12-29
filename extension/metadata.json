@@ -1,0 +1,8 @@
+{
+  "uuid": "clock-yield@masonflint.com",
+  "name": "Clock Yield",
+  "description": "Keeps the top bar's clock centered until the icons at the end of the bar need the room, then slides it aside just far enough instead of cutting icons off.",
+  "shell-version": ["50", "51"],
+  "url": "https://github.com/MasonFlint44/gnome-clock-yield",
+  "version-name": "1.0.0"
+}

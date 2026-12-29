@@ -1,0 +1,6 @@
+{
+  "uuid": "testkit@clock-yield.test",
+  "name": "Clock Yield testkit (test only)",
+  "description": "Fake icons, clicks and measurements for the integration tests. Turns on unsafe mode; never install it on a real system.",
+  "shell-version": ["50", "51"]
+}

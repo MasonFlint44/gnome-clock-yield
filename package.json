@@ -1,0 +1,17 @@
+{
+  "name": "gnome-clock-yield",
+  "private": true,
+  "description": "Dev tooling only; the extension itself has no npm dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "gjs -m tests/layout.test.js",
+    "test:integration": "tests/integration/run.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.1",
+    "eslint": "9.39.1",
+    "globals": "16.5.0"
+  }
+}

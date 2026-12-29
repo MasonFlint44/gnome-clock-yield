@@ -1,0 +1,55 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:    # release.yml runs all of CI before publishing
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: npm run lint
+      - run: shellcheck tests/integration/run.sh tests/integration/harness/*.sh tools/*.sh
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gjs gnome-shell
+      - run: npm test
+      - run: ./tools/pack.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: extension-zip
+          path: build/*.shell-extension.zip
+          if-no-files-found: error
+
+  # Real GNOME Shell with simulated icons and clicks. The image is built
+  # fresh each time, so this tests Fedora's current versions. metadata.json only
+  # lists versions that pass here.
+  integration:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        gnome: ['50', '51']
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the matrix matches metadata.json
+        env:
+          TESTED: ${{ toJSON(matrix.gnome) }}
+        run: jq -e --argjson v "$TESTED" '."shell-version" | index($v) != null and length == 2' extension/metadata.json
+      - run: tests/integration/run.sh
+        env:
+          GNOME: ${{ matrix.gnome }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: integration-logs-${{ matrix.gnome }}
+          path: tests/integration/.out/
+          include-hidden-files: true
